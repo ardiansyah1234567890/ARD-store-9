@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>ARD Store - Free Fire</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <h2 style="color:white;">Free Fire</h2>
+    <div id="cart-icon">🛒 <span id="cart-count">0</span></div>
+  </header>
+
+  <section class="filters">
+    <input type="text" id="search" placeholder="Cari (judul / deskripsi / tag)">
+    <select id="rankFilter">
+      <option value="">Semua Rank</option>
+      <option>Grandmaster</option>
+      <option>Heroic</option>
+      <option>Diamond</option>
+       <option>Platinum</option>
+        <option>gold</option>
+         <option>Silver</option>
+          <option>Bronze</option>
+    </select>
+    <input type="number" id="minLv" placeholder="Min Lv">
+    <input type="number" id="maxLv" placeholder="Max Lv">
+    <input type="number" id="minPrice" placeholder="Harga Min (Rp)">
+    <input type="number" id="maxPrice" placeholder="Harga Max (Rp)">
+    <select id="sort">
+      <option value="newest">Terbaru</option>
+      <option value="priceLow">Harga Terendah</option>
+      <option value="priceHigh">Harga Tertinggi</option>
+    </select>
+    <button onclick="resetFilter()">Reset Filter</button>
+  </section>
+
+  <section id="account-list" class="grid"></section>
+
+  <aside id="cart">
+    <h3>Keranjang</h3>
+    <div id="cart-items"></div>
+    <button onclick="checkout()">Beli Sekarang</button>
+    <button onclick="clearCart()">Kosongkan</button>
+  </aside>
+</body>
+</html>

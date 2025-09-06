@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding:20px; background:#f4f4f4; }
+    h2 { color:#333; }
+    .form-box, .list-box {
+      background:white; padding:15px; margin-bottom:20px; border-radius:8px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    }
+    input, select { margin:5px 0; padding:8px; width:100%; }
+    button { margin-top:10px; padding:10px; cursor:pointer; }
+    .account { border-bottom:1px solid #ddd; padding:8px 0; }
+  </style>
+</head>
+<body>
+  <h2>Panel Admin</h2>
+  
+  <div class="form-box">
+    <label>GitHub Token: <input type="password" id="token"></label><br>
+    <label>Pilih Game:
+      <select id="game">
+        <option value="freefire">Free Fire</option>
+        <option value="mobilelegend">Mobile Legend</option>
+      </select>
+    </label><br>
+    <label>Email: <input type="text" id="email"></label><br>
+    <label>Password: <input type="text" id="password"></label><br>
+    <button onclick="addAccount()">Tambah Akun</button>
+  </div>
+
+  <div class="list-box">
+    <h3>Daftar Akun</h3>
+    <div id="account-list">Memuat...</div>
+  </div>
+
+  <script>
+    const OWNER = "ardiansyah1234567890"; // ganti dengan username GitHubmu
+    const REPO = "ARD-store-7"; // ganti dengan repo
+    const FILE_PATH = "data.json";
+
+    let globalToken = "";
+
+    async function getFile(token) {
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`, {
+        headers: { Authorization: `token ${token}` }
+      });
+      return await res.json();
+    }
+
+    async function loadAccounts() {
+      try {
+        const res = await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${FILE_PATH}`);
+        const data = await res.json();
+        const container = document.getElementById("account-list");
+        container.innerHTML = "";
+
+        ["freefire","mobilelegend"].forEach(game => {
+          container.innerHTML += `<h4>${game.toUpperCase()}</h4>`;
+          if (data[game].length === 0) {
+            container.innerHTML += `<p>Tidak ada akun</p>`;
+          } else {
+            data[game].forEach((acc, i) => {
+              container.innerHTML += `
+                <div class="account">
+                  <b>${acc.email}</b> | ${acc.password}
+                  <button onclick="deleteAccount('${game}', ${i})">Hapus</button>
+                </div>
+              `;
+            });
+          }
+        });
+      } catch (err) {
+        console.error("Gagal load akun:", err);
+      }
+    }
+
+    async function addAccount() {
+      const token = document.getElementById("token").value;
+      globalToken = token; // simpan token untuk delete
+      const game = document.getElementById("game").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if (!token || !email || !password) {
+        alert("Lengkapi semua input!");
+        return;
+      }
+
+      const file = await getFile(token);
+      const content = atob(file.content);
+      const json = JSON.parse(content);
+
+      json[game].push({ email, password });
+
+      const updatedContent = btoa(JSON.stringify(json, null, 2));
+
+      await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `token ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Tambah akun ${game}`,
+          content: updatedContent,
+          sha: file.sha
+        })
+      });
+
+      alert("Akun berhasil ditambahkan!");
+      loadAccounts();
+    }
+
+    async function deleteAccount(game, index) {
+      if (!globalToken) {
+        alert("Masukkan token GitHub dulu!");
+        return;
+      }
+      const file = await getFile(globalToken);
+      const content = atob(file.content);
+      const json = JSON.parse(content);
+
+      json[game].splice(index, 1);
+
+      const updatedContent = btoa(JSON.stringify(json, null, 2));
+
+      await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `token ${globalToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Hapus akun ${game}`,
+          content: updatedContent,
+          sha: file.sha
+        })
+      });
+
+      alert("Akun berhasil dihapus!");
+      loadAccounts();
+    }
+
+    loadAccounts();
+  </script>
+</body>
+</html>

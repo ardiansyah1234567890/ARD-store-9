@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARD Store</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f5f7fa; }
+    header { background:#1e73be; color:white; padding:15px; font-size:20px; font-weight:bold; }
+    .filter { padding:10px; background:#1e73be; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+    .filter select, .filter input { padding:8px; border-radius:5px; border:1px solid #ccc; }
+    .container { display:flex; flex-wrap:wrap; justify-content:center; padding:20px; }
+    .card { background:white; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1); margin:10px; padding:15px; width:250px; text-align:center; }
+    .card img { width:100%; border-radius:10px; }
+    .price { color:red; font-size:18px; font-weight:bold; margin:10px 0; }
+    .btn { padding:8px 12px; margin:5px; border:none; border-radius:5px; cursor:pointer; }
+    .detail { background:#666; color:white; }
+    .wa { background:#25d366; color:white; }
+    .buy { background:#1e73be; color:white; }
+    .stock-habis { text-align:center; font-size:18px; padding:50px; color:#333; font-weight:bold; }
+  </style>
+</head>
+<body>
+
+<header>ARD Store</header>
+
+<div class="filter">
+  <select id="gameSelect">
+    <option value="">-- Pilih Game --</option>
+    <option value="Free Fire">Free Fire</option>
+    <option value="Mobile Legend">Mobile Legend</option>
+  </select>
+</div>
+
+<div class="container" id="accountList"></div>
+
+<script>
+const dataUrl = "https://raw.githubusercontent.com/ardiansyah1234567890/ARD-store-7/main/data.json";
+
+// ambil data dari JSON GitHub
+async function loadData(gameFilter = "") {
+  const container = document.getElementById("accountList");
+  container.innerHTML = "<p style='text-align:center;'>Loading...</p>";
+
+  try {
+    const res = await fetch(dataUrl);
+    const data = await res.json();
+
+    // filter game
+    let filtered = data.filter(item => gameFilter ? item.game === gameFilter : true);
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="stock-habis">Stock akun sedang habis, tunggu saja admin restock akun🙏</div>`;
+      return;
+    }
+
+    container.innerHTML = "";
+    filtered.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <img src="${item.image}" alt="${item.title}">
+        <h3>${item.title}</h3>
+        <p>${item.rank} • Lv ${item.level} • Vault ${item.vault} • Dia ${item.diamond}</p>
+        <p class="price">Rp ${item.price.toLocaleString()}</p>
+        <button class="btn detail">Lihat detail</button>
+        <a href="https://wa.me/${item.whatsapp}?text=Halo%20saya%20mau%20beli%20${encodeURIComponent(item.title)}" 
+           target="_blank" class="btn wa">Tanya</a>
+        <button class="btn buy">Beli sekarang</button>
+      `;
+      container.appendChild(div);
+    });
+  } catch (err) {
+    container.innerHTML = `<p style="color:red;text-align:center;">Gagal memuat data</p>`;
+  }
+}
+
+// event ketika game dipilih
+document.getElementById("gameSelect").addEventListener("change", (e) => {
+  const game = e.target.value;
+  if (game) {
+    loadData(game);
+  } else {
+    document.getElementById("accountList").innerHTML = "";
+  }
+});
+</script>
+
+</body>
+</html>
